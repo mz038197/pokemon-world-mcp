@@ -64,7 +64,7 @@ Production on Fly must set `VCR_SERVICE_CREDENTIAL` (without it the router answe
 ## Tests
 
 ```powershell
-uv run pytest
+uv run --extra dev pytest
 ```
 
 ## Cursor / student Agent config (example)
