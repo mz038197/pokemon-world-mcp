@@ -23,8 +23,8 @@ permissions:
 jobs:
   deploy:
     name: Deploy app
-    # A pull request from a fork can use a branch named master, so the
-    # automatic path accepts only a push run in this repository.
+    # A pull request from a fork can use a branch named master.
+    # The automatic path accepts only a push run in this repository.
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
       (github.event.workflow_run.conclusion == 'success' &&
@@ -54,8 +54,9 @@ jobs:
           fi
           echo "Tests passed on ${DEPLOY_SHA}."
 
-      # Two pushes can finish their Tests runs in the other order. Deploy only
-      # the commit at the tip of master, so an older commit never replaces a newer one.
+      # Two pushes can finish their Tests runs in the other order.
+      # Only the commit at the tip of master deploys.
+      # Thus an older commit never replaces a newer one.
       - name: Check that this commit is still the tip of master
         id: tip
         shell: bash
