@@ -1,0 +1,38 @@
+name: Tests
+
+# Runs the test suite on every pull request and on every push to master.
+# fly-deploy.yml deploys master only after this workflow passed on the same commit.
+# This workflow needs no secrets.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  # Cancel an older run only on a pull request. Each push to master keeps its own run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pytest:
+    name: pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      # pytest is in the "dev" extra of pyproject.toml.
+      - name: Install Python and dependencies
+        run: uv sync --frozen --extra dev
+
+      - name: Run tests
+        run: uv run pytest -q -rs

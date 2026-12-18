@@ -71,7 +71,7 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy-fly.ps1
 
 `--ha=false` 維持單機器。
 
-設定 CI（必備）：見下方 **CI（GitHub Actions）** — 建立 `FLY_API_TOKEN` 後 push `master` 即自動 deploy。
+設定 CI（必備）：見下方 **CI（GitHub Actions）** — 建立 `FLY_API_TOKEN` 後，push `master` 且 Tests 通過才自動 deploy。
 
 綁自訂網域後：
 
@@ -82,7 +82,11 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy-fly.ps1
 
 ## CI（GitHub Actions）
 
-Workflow：`.github/workflows/fly-deploy.yml` — push `master` 時 `flyctl deploy --remote-only --ha=false`。
+Workflows：
+
+- `.github/workflows/tests.yml`（Tests）：每個 PR 和每次 push `master` 都跑 `uv run pytest`。不用 secret。
+- `.github/workflows/fly-deploy.yml`（Fly Deploy）：push `master` 的 Tests 通過後才跑 `flyctl deploy --remote-only --ha=false`。Tests 失敗就不部署。只部署 `master` 最新的 commit。
+- 手動部署：在 Actions 頁面對 `master` 執行 Fly Deploy。那個 commit 的 Tests 要已經通過，不然不部署。
 
 **一次性設定**（repo secrets，CI 不覆寫 Fly secrets）：
 
